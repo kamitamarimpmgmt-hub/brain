@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 const WindowStateManager = require('./windowState');
 
@@ -40,6 +40,26 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, '..', 'index.html'));
 
   mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
+  // Reposition the window whenever the display configuration changes at
+  // runtime (monitor disconnected, resolution changed, DPI changed on Windows).
+  // Without this the window can end up off-screen and save that bad position.
+  const repositionIfOffScreen = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (mainWindow.isMaximized() || mainWindow.isFullScreen()) return;
+    if (!stateManager.isBoundsVisible(mainWindow.getBounds())) {
+      mainWindow.center();
+    }
+  };
+
+  screen.on('display-removed', repositionIfOffScreen);
+  screen.on('display-metrics-changed', repositionIfOffScreen);
+
+  mainWindow.on('closed', () => {
+    screen.removeListener('display-removed', repositionIfOffScreen);
+    screen.removeListener('display-metrics-changed', repositionIfOffScreen);
     mainWindow = null;
   });
 

@@ -99,6 +99,11 @@ class WindowStateManager {
     return this._state;
   }
 
+  /** Public wrapper around boundsAreVisible for use in main process. */
+  isBoundsVisible(bounds) {
+    return boundsAreVisible(bounds);
+  }
+
   /**
    * Attach a BrowserWindow so the manager can listen for resize/move events
    * and persist state automatically.
@@ -110,6 +115,10 @@ class WindowStateManager {
     const save = () => this._scheduleSave();
     win.on('resize', save);
     win.on('move', save);
+    win.on('maximize', save);
+    win.on('unmaximize', save);
+    win.on('enter-full-screen', save);
+    win.on('leave-full-screen', save);
     win.on('close', () => {
       this._cancelScheduled();
       this._persist();

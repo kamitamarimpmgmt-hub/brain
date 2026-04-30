@@ -77,6 +77,18 @@ describe('WindowStateManager', () => {
     expect(state.height).toBeGreaterThanOrEqual(600);
   });
 
+  test('isBoundsVisible() returns true for on-screen bounds', () => {
+    const dir = makeTmpDir();
+    const mgr = new WindowStateManager(dir);
+    expect(mgr.isBoundsVisible({ x: 100, y: 100, width: 800, height: 600 })).toBe(true);
+  });
+
+  test('isBoundsVisible() returns false for off-screen bounds', () => {
+    const dir = makeTmpDir();
+    const mgr = new WindowStateManager(dir);
+    expect(mgr.isBoundsVisible({ x: 5000, y: 5000, width: 800, height: 600 })).toBe(false);
+  });
+
   test('reset() deletes state file and returns defaults', () => {
     const dir = makeTmpDir();
     const saved = { x: 100, y: 100, width: 1100, height: 700, isMaximized: false, isFullScreen: false };
