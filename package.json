@@ -1,0 +1,16 @@
+{
+  "name": "claude-code-desktop",
+  "version": "1.0.0",
+  "description": "Claude Code desktop application",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "jest"
+  },
+  "dependencies": {
+    "electron": "^29.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  }
+}
